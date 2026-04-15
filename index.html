@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>MCQ Practice Quiz</title>
+<style>
+body {
+    font-family: Arial, sans-serif;
+    max-width: 900px;
+    margin: auto;
+    padding: 20px;
+}
+#quiz-container {
+    margin-top: 20px;
+}
+.question-box {
+    margin: 15px 0;
+    padding: 10px;
+    border-bottom: 1px solid #ddd;
+}
+.options label {
+    display: block;
+    margin: 5px 0;
+}
+.feedback {
+    font-weight: bold;
+    margin-top: 5px;
+}
+button {
+    margin-top: 20px;
+    padding: 10px 20px;
+    font-size: 16px;
+}
+#result {
+    font-size: 22px;
+    font-weight: bold;
+    color: green;
+    margin-top: 30px;
+}
+button:disabled {
+    opacity: 0.5;
+}
+</style>
+</head>
+<body>
+
+<h2>MCQ Practice Quiz</h2>
+
+<textarea id="question-input" rows="10" style="width:100%;" placeholder="Paste JSON questions here"></textarea>
+<br>
+<button onclick="loadQuiz()">Load Questions</button>
+
+<div id="quiz-container" style="display:none;">
+    <div id="questions-area"></div>
+    <button id="prev-page-btn" onclick="prevPage()">Previous Page</button>
+    <button id="next-page-btn" onclick="nextPage()">Next Page</button>
+    <button id="submit-btn" onclick="submitQuiz()" style="display:none;">Submit</button>
+</div>
+
+<div id="result"></div>
+
+<script>
+let questions = [];
+let currentPage = 0;
+const questionsPerPage = 10;
+let userAnswers = {}; // keep track of selected answers
+
+function loadQuiz() {
+    const inputText = document.getElementById("question-input").value;
+    try {
+        questions = JSON.parse(inputText);
+        userAnswers = {};
+        currentPage = 0;
+        document.getElementById("quiz-container").style.display = "block";
+        document.getElementById("result").innerText = "";
+        showPage(currentPage);
+    } catch(e) {
+        alert("Invalid JSON! Please paste questions in correct format.");
+    }
+}
+
+// Display a page of questions
+function showPage(page) {
+    const start = page * questionsPerPage;
+    const end = Math.min(start + questionsPerPage, questions.length);
+    const container = document.getElementById("questions-area");
+    container.innerHTML = "";
+
+    for (let i = start; i < end; i++) {
+        const q = questions[i];
+        const qDiv = document.createElement("div");
+        qDiv.className = "question-box";
+        qDiv.innerHTML = `<div class="question">${i + 1}. ${q.question}</div>`;
+        
+        const optionsDiv = document.createElement("div");
+        optionsDiv.className = "options";
+
+        q.options.forEach((opt, index) => {
+            const id = `q${i}_opt${index}`;
+            const checked = userAnswers[i] === index ? "checked" : "";
+            optionsDiv.innerHTML += `
+                <label>
+                    <input type="radio" name="q${i}" value="${index}" ${checked} onclick="checkAnswer(${i}, ${index})">
+                    ${opt}
+                </label>
+            `;
+        });
+
+        const feedbackDiv = document.createElement("div");
+        feedbackDiv.className = "feedback";
+        feedbackDiv.id = `feedback-${i}`;
+
+        // if already answered, show feedback
+        if (userAnswers[i] !== undefined) {
+            if (userAnswers[i] === q.answer) {
+                feedbackDiv.style.color = "green";
+                feedbackDiv.innerText = "Correct!";
+            } else {
+                feedbackDiv.style.color = "red";
+                feedbackDiv.innerText = `Wrong! Correct answer: ${q.options[q.answer]}`;
+            }
+        }
+
+        qDiv.appendChild(optionsDiv);
+        qDiv.appendChild(feedbackDiv);
+        container.appendChild(qDiv);
+    }
+
+    // Buttons visibility
+    document.getElementById("prev-page-btn").disabled = page === 0;
+    document.getElementById("next-page-btn").style.display = (end >= questions.length) ? "none" : "inline-block";
+    document.getElementById("submit-btn").style.display = (end >= questions.length) ? "inline-block" : "none";
+}
+
+// Check answer for a question
+function checkAnswer(qIndex, selectedIndex) {
+    const q = questions[qIndex];
+    userAnswers[qIndex] = selectedIndex;
+    const feedbackDiv = document.getElementById(`feedback-${qIndex}`);
+    if (selectedIndex === q.answer) {
+        feedbackDiv.style.color = "green";
+        feedbackDiv.innerText = "Correct!";
+    } else {
+        feedbackDiv.style.color = "red";
+        feedbackDiv.innerText = `Wrong! Correct answer: ${q.options[q.answer]}`;
+    }
+}
+
+// Pagination
+function nextPage() {
+    currentPage++;
+    showPage(currentPage);
+}
+
+function prevPage() {
+    if (currentPage > 0) {
+        currentPage--;
+        showPage(currentPage);
+    }
+}
+
+// Submit Quiz
+function submitQuiz() {
+    let score = 0;
+    for (let i = 0; i < questions.length; i++) {
+        if (userAnswers[i] === questions[i].answer) score++;
+    }
+    document.getElementById("quiz-container").style.display = "none";
+    document.getElementById("result").innerText = `Your final score: ${score} / ${questions.length}`;
+}
+</script>
+
+</body>
+</html>
