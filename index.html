@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <title>MCQ Practice Quiz</title>
+
 <style>
 body {
     font-family: Arial, sans-serif;
@@ -10,38 +11,56 @@ body {
     margin: auto;
     padding: 20px;
 }
+
 #quiz-container {
     margin-top: 20px;
 }
+
 .question-box {
     margin: 15px 0;
     padding: 10px;
     border-bottom: 1px solid #ddd;
 }
+
+/* 🔥 FIXED: code-friendly question display */
+.question {
+    white-space: pre-wrap;
+    font-family: Consolas, monospace;
+    background: #f4f4f4;
+    padding: 10px;
+    border-radius: 6px;
+    line-height: 1.5;
+}
+
 .options label {
     display: block;
     margin: 5px 0;
 }
+
 .feedback {
     font-weight: bold;
     margin-top: 5px;
 }
+
 button {
     margin-top: 20px;
     padding: 10px 20px;
     font-size: 16px;
 }
+
 #result {
     font-size: 22px;
     font-weight: bold;
     color: green;
     margin-top: 30px;
 }
+
 button:disabled {
     opacity: 0.5;
 }
 </style>
 </head>
+
 <body>
 
 <h2>MCQ Practice Quiz</h2>
@@ -63,8 +82,9 @@ button:disabled {
 let questions = [];
 let currentPage = 0;
 const questionsPerPage = 10;
-let userAnswers = {}; // keep track of selected answers
+let userAnswers = {};
 
+// Load JSON
 function loadQuiz() {
     const inputText = document.getElementById("question-input").value;
     try {
@@ -79,7 +99,7 @@ function loadQuiz() {
     }
 }
 
-// Display a page of questions
+// Show questions
 function showPage(page) {
     const start = page * questionsPerPage;
     const end = Math.min(start + questionsPerPage, questions.length);
@@ -90,13 +110,16 @@ function showPage(page) {
         const q = questions[i];
         const qDiv = document.createElement("div");
         qDiv.className = "question-box";
-        qDiv.innerHTML = `<div class="question">${i + 1}. ${q.question}</div>`;
-        
+
+        // 🔥 FIXED: preserve \n and spacing
+        const formattedQuestion = q.question.replace(/\\n/g, '\n');
+
+        qDiv.innerHTML = `<div class="question">${i + 1}. ${formattedQuestion}</div>`;
+
         const optionsDiv = document.createElement("div");
         optionsDiv.className = "options";
 
         q.options.forEach((opt, index) => {
-            const id = `q${i}_opt${index}`;
             const checked = userAnswers[i] === index ? "checked" : "";
             optionsDiv.innerHTML += `
                 <label>
@@ -110,7 +133,6 @@ function showPage(page) {
         feedbackDiv.className = "feedback";
         feedbackDiv.id = `feedback-${i}`;
 
-        // if already answered, show feedback
         if (userAnswers[i] !== undefined) {
             if (userAnswers[i] === q.answer) {
                 feedbackDiv.style.color = "green";
@@ -126,17 +148,17 @@ function showPage(page) {
         container.appendChild(qDiv);
     }
 
-    // Buttons visibility
     document.getElementById("prev-page-btn").disabled = page === 0;
     document.getElementById("next-page-btn").style.display = (end >= questions.length) ? "none" : "inline-block";
     document.getElementById("submit-btn").style.display = (end >= questions.length) ? "inline-block" : "none";
 }
 
-// Check answer for a question
+// Check answer
 function checkAnswer(qIndex, selectedIndex) {
     const q = questions[qIndex];
     userAnswers[qIndex] = selectedIndex;
     const feedbackDiv = document.getElementById(`feedback-${qIndex}`);
+
     if (selectedIndex === q.answer) {
         feedbackDiv.style.color = "green";
         feedbackDiv.innerText = "Correct!";
@@ -159,14 +181,16 @@ function prevPage() {
     }
 }
 
-// Submit Quiz
+// Submit
 function submitQuiz() {
     let score = 0;
     for (let i = 0; i < questions.length; i++) {
         if (userAnswers[i] === questions[i].answer) score++;
     }
+
     document.getElementById("quiz-container").style.display = "none";
-    document.getElementById("result").innerText = `Your final score: ${score} / ${questions.length}`;
+    document.getElementById("result").innerText =
+        `Your final score: ${score} / ${questions.length}`;
 }
 </script>
 
